@@ -12,16 +12,16 @@ import (
 // GetHistoryHandler handles getting user's watch history.
 func GetHistoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	ps := request.GetInt("ps", 20)
-	
+
 	param := bilibili.GetHistoryParam{
 		Ps: ps,
 	}
-	
+
 	result, err := bili.Client().GetHistory(param)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	type HistoryItem struct {
 		Title    string `json:"title"`
 		Bvid     string `json:"bvid,omitempty"`
@@ -32,9 +32,9 @@ func GetHistoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 		Duration int    `json:"duration"`
 		Cover    string `json:"cover"`
 	}
-	
+
 	items := make([]HistoryItem, 0)
-	
+
 	for _, history := range result.List {
 		item := HistoryItem{
 			Title:    history.Title,
@@ -44,7 +44,7 @@ func GetHistoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 			Duration: history.Duration,
 			Cover:    history.Cover,
 		}
-		
+
 		// History can be videos, articles, live streams, etc.
 		if history.History.Bvid != "" {
 			item.Bvid = history.History.Bvid
@@ -52,14 +52,14 @@ func GetHistoryHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.C
 		if history.History.Oid != 0 {
 			item.Aid = history.History.Oid
 		}
-		
+
 		items = append(items, item)
 	}
-	
+
 	jsonData, err := json.MarshalIndent(items, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return mcp.NewToolResultText(string(jsonData)), nil
 }

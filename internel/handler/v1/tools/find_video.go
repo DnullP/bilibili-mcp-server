@@ -15,7 +15,7 @@ func FindVideoHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.Ca
 	if err != nil {
 		return nil, err
 	}
-	
+
 	param := bilibili.SearchParam{
 		Keyword: keyword,
 	}

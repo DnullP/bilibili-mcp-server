@@ -15,21 +15,21 @@ func GetUserVideosHandler(ctx context.Context, request mcp.CallToolRequest) (*mc
 	if err != nil {
 		return nil, err
 	}
-	
+
 	ps := request.GetInt("ps", 30)
 	pn := request.GetInt("pn", 1)
-	
+
 	param := bilibili.GetUserVideosParam{
 		Mid: mid,
 		Ps:  ps,
 		Pn:  pn,
 	}
-	
+
 	result, err := bili.Client().GetUserVideos(param)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	type UserVideoItem struct {
 		Bvid     string `json:"bvid"`
 		Aid      int    `json:"aid"`
@@ -41,9 +41,9 @@ func GetUserVideosHandler(ctx context.Context, request mcp.CallToolRequest) (*mc
 		Play     int    `json:"play"`
 		Comment  int    `json:"comment"`
 	}
-	
+
 	items := make([]UserVideoItem, 0)
-	
+
 	for _, video := range result.List.Vlist {
 		item := UserVideoItem{
 			Bvid:     video.Bvid,
@@ -58,23 +58,23 @@ func GetUserVideosHandler(ctx context.Context, request mcp.CallToolRequest) (*mc
 		}
 		items = append(items, item)
 	}
-	
+
 	type Response struct {
 		Total  int             `json:"total"`
 		Count  int             `json:"count"`
 		Videos []UserVideoItem `json:"videos"`
 	}
-	
+
 	response := Response{
 		Total:  result.Page.Count,
 		Count:  len(items),
 		Videos: items,
 	}
-	
+
 	jsonData, err := json.MarshalIndent(response, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return mcp.NewToolResultText(string(jsonData)), nil
 }

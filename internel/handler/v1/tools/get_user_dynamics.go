@@ -17,25 +17,25 @@ func GetUserDynamicsHandler(ctx context.Context, request mcp.CallToolRequest) (*
 	if err != nil {
 		return nil, err
 	}
-	
+
 	// Get user space dynamic
 	param := bilibili.GetUserSpaceDynamicParam{
 		HostMid: fmt.Sprintf("%d", myinfo.Mid),
 	}
-	
+
 	dynamics, err := bili.Client().GetUserSpaceDynamic(param)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	type DynamicItem struct {
 		IDStr   string `json:"id_str"`
 		Type    string `json:"type"`
 		Content string `json:"content,omitempty"`
 	}
-	
+
 	items := make([]DynamicItem, 0)
-	
+
 	for _, dyn := range dynamics.Items {
 		item := DynamicItem{
 			IDStr: dyn.IdStr.String(),
@@ -44,11 +44,11 @@ func GetUserDynamicsHandler(ctx context.Context, request mcp.CallToolRequest) (*
 		// The content structure is complex, so we just include basic info
 		items = append(items, item)
 	}
-	
+
 	jsonData, err := json.MarshalIndent(items, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return mcp.NewToolResultText(string(jsonData)), nil
 }

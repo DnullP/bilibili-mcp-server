@@ -13,17 +13,17 @@ import (
 func GetTopRecommendVideoHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 	freshType := request.GetInt("fresh_type", 3)
 	ps := request.GetInt("ps", 10)
-	
+
 	param := bilibili.GetTopRecommendVideoParam{
 		FreshType: freshType,
 		Ps:        ps,
 	}
-	
+
 	result, err := bili.Client().GetTopRecommendVideo(param)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	type RecommendVideoItem struct {
 		Bvid     string `json:"bvid"`
 		Aid      int    `json:"aid"`
@@ -32,9 +32,9 @@ func GetTopRecommendVideoHandler(ctx context.Context, request mcp.CallToolReques
 		Author   string `json:"author"`
 		Duration int    `json:"duration"`
 	}
-	
+
 	items := make([]RecommendVideoItem, 0)
-	
+
 	for _, video := range result.Item {
 		item := RecommendVideoItem{
 			Bvid:     video.Bvid,
@@ -46,11 +46,11 @@ func GetTopRecommendVideoHandler(ctx context.Context, request mcp.CallToolReques
 		}
 		items = append(items, item)
 	}
-	
+
 	jsonData, err := json.MarshalIndent(items, "", "  ")
 	if err != nil {
 		return nil, err
 	}
-	
+
 	return mcp.NewToolResultText(string(jsonData)), nil
 }
