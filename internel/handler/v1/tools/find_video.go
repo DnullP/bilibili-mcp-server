@@ -11,12 +11,13 @@ import (
 
 // FindVideoHandler handles the video search request.
 func FindVideoHandler(ctx context.Context, request mcp.CallToolRequest) (*mcp.CallToolResult, error) {
-	// param := bilibili.GetVideoByKeywordsParam{
-	// 	Keywords: request.Params.Arguments["keyword"].(string),
-	// 	Orderby:  "views",
-	// }
+	keyword, err := request.RequireString("keyword")
+	if err != nil {
+		return nil, err
+	}
+
 	param := bilibili.SearchParam{
-		Keyword: request.Params.Arguments["keyword"].(string),
+		Keyword: keyword,
 	}
 	searchRes, err := bili.Client().IntergratedSearch(param)
 	if err != nil {

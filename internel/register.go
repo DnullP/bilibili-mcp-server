@@ -19,4 +19,44 @@ func RegisterServer(s *server.MCPServer) {
 			mcp.Description("用于搜索视频的关键词"),
 		))
 	s.AddTool(findVideo, tools.FindVideoHandler)
+
+	getVideoInfo := mcp.NewTool("getVideoInfo", mcp.WithDescription("获取视频的详细信息，包括播放量、点赞数、投币数等统计数据"),
+		mcp.WithString("bvid",
+			mcp.Description("视频的BVID，例如：BV1xx411c7mD"),
+		),
+		mcp.WithNumber("aid",
+			mcp.Description("视频的AID，如果提供了BVID则不需要提供AID"),
+		))
+	s.AddTool(getVideoInfo, tools.GetVideoInfoHandler)
+
+	getUserDynamics := mcp.NewTool("getUserDynamics", mcp.WithDescription("获取当前登录用户的动态列表"))
+	s.AddTool(getUserDynamics, tools.GetUserDynamicsHandler)
+
+	getTopRecommend := mcp.NewTool("getTopRecommend", mcp.WithDescription("获取首页推荐视频列表"),
+		mcp.WithNumber("fresh_type",
+			mcp.Description("推荐类型，3为默认推荐"),
+		),
+		mcp.WithNumber("ps",
+			mcp.Description("每页数量，默认为10"),
+		))
+	s.AddTool(getTopRecommend, tools.GetTopRecommendVideoHandler)
+
+	getUserVideos := mcp.NewTool("getUserVideos", mcp.WithDescription("获取指定用户上传的视频列表"),
+		mcp.WithNumber("mid",
+			mcp.Required(),
+			mcp.Description("用户的UID"),
+		),
+		mcp.WithNumber("ps",
+			mcp.Description("每页数量，默认为30"),
+		),
+		mcp.WithNumber("pn",
+			mcp.Description("页码，默认为1"),
+		))
+	s.AddTool(getUserVideos, tools.GetUserVideosHandler)
+
+	getHistory := mcp.NewTool("getHistory", mcp.WithDescription("获取当前登录用户的观看历史"),
+		mcp.WithNumber("ps",
+			mcp.Description("每页数量，默认为20，最大30"),
+		))
+	s.AddTool(getHistory, tools.GetHistoryHandler)
 }
